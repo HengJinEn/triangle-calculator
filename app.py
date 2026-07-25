@@ -124,28 +124,37 @@ st.markdown("""
 
     border-radius:12px;
 
-    background:#F5F7FA;
-
     padding:20px;
 
+}
+
+.input-box{
+    
+    font-size:20px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:50px;
+    width:50px;
 }
 
 
 .sum-card{
 
     border-radius:10px;
-
-    background:#EEF5FF;
+    
+    border: 1px solid #ccc;
 
     padding:10px;
 
     text-align:center;
 
-    font-size:22px;
+    font-size:20px;
 
     font-weight:bold;
 
-    color:black;
 
 }
 
@@ -294,7 +303,7 @@ if st.session_state.result:
             for i, digit in enumerate(row): 
                 # 4. Place the digit in the offset column 
                 with cols[offset + i]: 
-                    st.markdown( f""" <div class='input-box'> {digit} </div> """, unsafe_allow_html=True ) 
+                    st.markdown( f""" <div class='input-box' font-size="22px"> {digit} </div> """, unsafe_allow_html=True ) 
                     st.write("")
     html = f"""
 
@@ -325,7 +334,6 @@ gap:15px;
 
 ⬅ Left
 
-<br>
 
 {result['left']}
 
@@ -337,7 +345,7 @@ gap:15px;
 
 ⬆ Top
 
-<br>
+
 
 {result['top']}
 
@@ -349,7 +357,6 @@ gap:15px;
 
 ➡ Right
 
-<br>
 
 {result['right']}
 
