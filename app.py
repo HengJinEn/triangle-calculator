@@ -263,22 +263,13 @@ st.text_input(
 # Buttons
 # ============================================================
 
-col1, col2 = st.columns(2)
 
-with col1:
-    st.button(
-        "🧹 Clear",
-        use_container_width=True,
-        on_click=clear_input
-    )
+st.button(
+    "🧹 Clear",
+    use_container_width=True,
+    on_click=clear_input
+)
 
-with col2:
-    st.button(
-        "🧮 Calculate",
-        use_container_width=True,
-        disabled=len(st.session_state.digits_widget) < 2,
-        on_click=calculate_triangle
-    )
 
 
 # ============================================================
