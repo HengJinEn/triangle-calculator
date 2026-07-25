@@ -5,40 +5,6 @@ from history import HistoryManager
 
 
 # ============================================================
-# Initialize Database
-# ============================================================
-
-history_db = HistoryManager()
-
-
-# ============================================================
-# Calculation Function
-# ============================================================
-
-def calculate_triangle():
-
-    value = st.session_state.digits
-
-    if len(value) < 2:
-        return
-
-    try:
-
-        result = TriangleCalculator.calculate(value)
-
-        history_db.save(result)
-
-        st.session_state.result = result
-
-        st.session_state.selected_history = None
-
-    except Exception as e:
-
-        st.session_state.result = None
-        st.error(str(e))
-
-
-# ============================================================
 # Page Configuration
 # ============================================================
 
@@ -50,8 +16,18 @@ st.set_page_config(
 
 
 # ============================================================
+# Initialize Database
+# ============================================================
+
+history_db = HistoryManager()
+
+
+# ============================================================
 # Session State
 # ============================================================
+
+if "digits_widget" not in st.session_state:
+    st.session_state.digits_widget = ""
 
 if "digits" not in st.session_state:
     st.session_state.digits = ""
@@ -63,12 +39,41 @@ if "selected_history" not in st.session_state:
     st.session_state.selected_history = None
 
 
+
+# ============================================================
+# Calculation Function
+# ============================================================
+
+def calculate_triangle():
+
+    value = st.session_state.digits_widget
+
+    if len(value) < 2:
+        return
+
+    try:
+
+        result = TriangleCalculator.calculate(value)
+
+        history_db.save(result)
+
+        st.session_state.result = result
+        st.session_state.digits = value
+        st.session_state.selected_history = None
+
+
+    except Exception as e:
+
+        st.session_state.result = None
+        st.error(str(e))
+
+
+
 # ============================================================
 # CSS
 # ============================================================
 
 st.markdown("""
-
 <style>
 
 
@@ -78,45 +83,17 @@ st.markdown("""
 
 
 .title{
-
     text-align:center;
-
     font-size:40px;
-
     font-weight:bold;
-
     color:#0E76FD;
-
 }
 
 
 .subtitle{
-
     text-align:center;
-
     color:gray;
-
     margin-bottom:25px;
-
-}
-
-
-.input-box{
-
-    border:2px solid #0E76FD;
-
-    border-radius:10px;
-
-    text-align:center;
-
-    padding:15px;
-
-    font-size:30px;
-
-    font-weight:bold;
-
-    width:55px;
-
 }
 
 
@@ -127,8 +104,6 @@ st.markdown("""
     background:#F5F7FA;
 
     padding:20px;
-
-    margin-top:20px;
 
 }
 
@@ -166,8 +141,9 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+
 # ============================================================
-# Sidebar History
+# Sidebar
 # ============================================================
 
 with st.sidebar:
@@ -189,42 +165,35 @@ with st.sidebar:
 
     else:
 
-        st.caption(
-            f"{len(history)} saved calculation(s)"
-        )
-
 
         for item in history:
 
 
-            label = (
-                f"{item['input']} → {item['final']}"
-            )
-
-
             selected = (
-                st.session_state.selected_history
+                st.session_state.selected_history 
                 == item["id"]
             )
 
 
-            col1, col2 = st.columns([4,1])
+            col1,col2 = st.columns([4,1])
 
 
             with col1:
 
 
                 if st.button(
-                    label,
+                    f"{item['input']} → {item['final']}",
                     key=f"load_{item['id']}",
                     use_container_width=True,
                     type="primary" if selected else "secondary"
                 ):
 
 
-                    st.session_state.result = item
+                    st.session_state.digits_widget = item["input"]
 
                     st.session_state.digits = item["input"]
+
+                    st.session_state.result = item
 
                     st.session_state.selected_history = item["id"]
 
@@ -253,11 +222,11 @@ with st.sidebar:
     st.divider()
 
 
-
     if st.button(
         "🗑 Clear History",
         use_container_width=True
     ):
+
 
         history_db.clear()
 
@@ -266,6 +235,7 @@ with st.sidebar:
         st.session_state.selected_history = None
 
         st.rerun()
+
 
 
 
@@ -300,7 +270,7 @@ st.text_input(
 
     "Number",
 
-    key="digits",
+    key="digits_widget",
 
     max_chars=30,
 
@@ -318,7 +288,8 @@ st.text_input(
 # Buttons
 # ============================================================
 
-col1, col2 = st.columns(2)
+
+col1,col2 = st.columns(2)
 
 
 
@@ -330,6 +301,8 @@ with col1:
         use_container_width=True
     ):
 
+
+        st.session_state.digits_widget = ""
 
         st.session_state.digits = ""
 
@@ -347,8 +320,9 @@ with col2:
     if st.button(
         "🧮 Calculate",
         use_container_width=True,
-        disabled=len(st.session_state.digits) < 2
+        disabled=len(st.session_state.digits_widget)<2
     ):
+
 
         calculate_triangle()
 
@@ -356,9 +330,11 @@ with col2:
 
 
 
+
 # ============================================================
 # Result
 # ============================================================
+
 
 if st.session_state.result:
 
@@ -374,17 +350,13 @@ if st.session_state.result:
 
 
 
-    # -----------------------------
-    # Triangle Display
-    # -----------------------------
-
     triangle_text = ""
 
 
     for i,row in enumerate(triangle):
 
         triangle_text += (
-            "    " * i
+            "    "*i
             +
             "  ".join(map(str,row))
             +
@@ -392,7 +364,8 @@ if st.session_state.result:
         )
 
 
-    card_html = f"""
+
+    html = f"""
 
 <div class="result-card">
 
@@ -414,38 +387,49 @@ color:#0E76FD;
 <div style="
 display:flex;
 gap:15px;
-margin-bottom:20px;
 ">
 
 
-<div class="sum-card" style="flex:1;">
-<div style="font-size:14px;">
+<div class="sum-card" style="flex:1">
+
 ⬅ Left
-</div>
+
+<br>
+
 {result['left']}
+
 </div>
 
 
 
-<div class="sum-card" style="flex:1;">
-<div style="font-size:14px;">
+<div class="sum-card" style="flex:1">
+
 ⬆ Top
-</div>
+
+<br>
+
 {result['top']}
+
 </div>
 
 
 
-<div class="sum-card" style="flex:1;">
-<div style="font-size:14px;">
+<div class="sum-card" style="flex:1">
+
 ➡ Right
-</div>
+
+<br>
+
 {result['right']}
-</div>
-
 
 </div>
 
+
+</div>
+
+
+
+<br>
 
 
 <div style="
@@ -460,30 +444,23 @@ color:#0E76FD;
 </div>
 
 
+
 </div>
 
 """
 
 
     st.markdown(
-        card_html,
+        html,
         unsafe_allow_html=True
     )
 
 
 
-    # -----------------------------
-    # Details
-    # -----------------------------
+    with st.expander("View Triangle Data"):
 
-    with st.expander(
-        "View Triangle Data"
-    ):
 
-        for i,row in enumerate(
-            triangle,
-            start=1
-        ):
+        for i,row in enumerate(triangle,start=1):
 
             st.write(
                 f"Row {i}: {row}"
