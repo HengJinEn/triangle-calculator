@@ -3,26 +3,40 @@ import streamlit as st
 from calculator import TriangleCalculator
 from history import HistoryManager
 
+
+# ============================================================
+# Initialize Database
+# ============================================================
+
+history_db = HistoryManager()
+
+
+# ============================================================
+# Calculation Function
+# ============================================================
+
 def calculate_triangle():
 
-    if len(st.session_state.digits) >= 2:
+    value = st.session_state.digits
 
-        try:
+    if len(value) < 2:
+        return
 
-            result = TriangleCalculator.calculate(
-                st.session_state.digits
-            )
+    try:
 
-            history_db.save(result)
+        result = TriangleCalculator.calculate(value)
 
-            st.session_state.result = result
+        history_db.save(result)
 
-            st.session_state.selected_history = None
+        st.session_state.result = result
 
-        except Exception as e:
+        st.session_state.selected_history = None
 
-            st.session_state.result = None
-            st.error(str(e))
+    except Exception as e:
+
+        st.session_state.result = None
+        st.error(str(e))
+
 
 # ============================================================
 # Page Configuration
@@ -34,11 +48,6 @@ st.set_page_config(
     layout="wide",
 )
 
-# ============================================================
-# Initialize Database
-# ============================================================
-
-history_db = HistoryManager()
 
 # ============================================================
 # Session State
@@ -53,30 +62,44 @@ if "result" not in st.session_state:
 if "selected_history" not in st.session_state:
     st.session_state.selected_history = None
 
+
 # ============================================================
 # CSS
 # ============================================================
 
 st.markdown("""
+
 <style>
+
 
 .block-container{
     padding-top:2rem;
-    padding-bottom:2rem;
 }
+
 
 .title{
+
     text-align:center;
+
     font-size:40px;
+
     font-weight:bold;
+
     color:#0E76FD;
+
 }
 
+
 .subtitle{
+
     text-align:center;
+
     color:gray;
+
     margin-bottom:25px;
+
 }
+
 
 .input-box{
 
@@ -96,6 +119,7 @@ st.markdown("""
 
 }
 
+
 .result-card{
 
     border-radius:12px;
@@ -107,6 +131,7 @@ st.markdown("""
     margin-top:20px;
 
 }
+
 
 .sum-card{
 
@@ -121,9 +146,11 @@ st.markdown("""
     font-size:22px;
 
     font-weight:bold;
-    color:#000000;
+
+    color:black;
 
 }
+
 
 .history-title{
 
@@ -131,51 +158,69 @@ st.markdown("""
 
     font-weight:bold;
 
-    margin-bottom:15px;
-
 }
+
 
 </style>
 
 """, unsafe_allow_html=True)
 
+
 # ============================================================
-# Sidebar
+# Sidebar History
 # ============================================================
 
 with st.sidebar:
 
+
     st.markdown(
         "<div class='history-title'>📜 History</div>",
-        unsafe_allow_html=True,
+        unsafe_allow_html=True
     )
+
 
     history = history_db.get_all()
 
-    if len(history) == 0:
+
+    if not history:
 
         st.info("No calculation yet.")
 
+
     else:
 
-        st.caption(f"{len(history)} saved calculation(s)")
+        st.caption(
+            f"{len(history)} saved calculation(s)"
+        )
+
 
         for item in history:
 
-            label = f'{item["input"]} → {item["final"]}'
 
-            is_selected = st.session_state.selected_history == item["id"]
+            label = (
+                f"{item['input']} → {item['final']}"
+            )
 
-            col_load, col_del = st.columns([4, 1])
 
-            with col_load:
+            selected = (
+                st.session_state.selected_history
+                == item["id"]
+            )
+
+
+            col1, col2 = st.columns([4,1])
+
+
+            with col1:
+
 
                 if st.button(
                     label,
-                    key=f'history_{item["id"]}',
+                    key=f"load_{item['id']}",
                     use_container_width=True,
-                    type="primary" if is_selected else "secondary",
+                    type="primary" if selected else "secondary"
                 ):
+
 
                     st.session_state.result = item
 
@@ -185,35 +230,44 @@ with st.sidebar:
 
                     st.rerun()
 
-            with col_del:
 
-                if st.button("🗑", key=f'delete_{item["id"]}', use_container_width=True):
+
+            with col2:
+
+
+                if st.button(
+                    "🗑",
+                    key=f"delete_{item['id']}",
+                    use_container_width=True
+                ):
+
 
                     history_db.delete(item["id"])
 
-                    if st.session_state.selected_history == item["id"]:
-
-                        st.session_state.result = None
-
-                        st.session_state.digits = ""
-
-                        st.session_state.selected_history = None
+                    st.session_state.result = None
 
                     st.rerun()
 
+
+
     st.divider()
 
-    if st.button("🗑 Clear History", use_container_width=True):
+
+
+    if st.button(
+        "🗑 Clear History",
+        use_container_width=True
+    ):
 
         history_db.clear()
 
         st.session_state.result = None
 
-        st.session_state.digits = ""
-
         st.session_state.selected_history = None
 
         st.rerun()
+
+
 
 # ============================================================
 # Header
@@ -221,27 +275,32 @@ with st.sidebar:
 
 st.markdown(
     "<div class='title'>🔺 Triangle Calculator</div>",
-    unsafe_allow_html=True,
+    unsafe_allow_html=True
 )
+
 
 st.markdown(
     "<div class='subtitle'>Right-to-left Triangle Calculator</div>",
-    unsafe_allow_html=True,
+    unsafe_allow_html=True
 )
+
 
 st.divider()
 
+
+
 # ============================================================
-# Number Input
+# Input
 # ============================================================
 
 st.subheader("Enter Number")
 
-number = st.text_input(
+
+st.text_input(
 
     "Number",
 
-    value=st.session_state.digits,
+    key="digits",
 
     max_chars=30,
 
@@ -249,15 +308,9 @@ number = st.text_input(
 
     label_visibility="collapsed",
 
-    key="digits",
-
     on_change=calculate_triangle
 
 )
-
-number = "".join([c for c in number if c.isdigit()])
-
-
 
 
 
@@ -265,11 +318,18 @@ number = "".join([c for c in number if c.isdigit()])
 # Buttons
 # ============================================================
 
-col2, col3 = st.columns(2)
+col1, col2 = st.columns(2)
 
-with col2:
 
-    if st.button("🧹 Clear", use_container_width=True):
+
+with col1:
+
+
+    if st.button(
+        "🧹 Clear",
+        use_container_width=True
+    ):
+
 
         st.session_state.digits = ""
 
@@ -279,135 +339,152 @@ with col2:
 
         st.rerun()
 
-with col3:
 
-    calculate = st.button(
+
+with col2:
+
+
+    if st.button(
         "🧮 Calculate",
         use_container_width=True,
-        disabled=len(st.session_state.digits) < 2,
-    )
+        disabled=len(st.session_state.digits) < 2
+    ):
+
+        calculate_triangle()
+
+        st.rerun()
+
+
 
 # ============================================================
-# Perform Calculation
-# ============================================================
-
-if calculate:
-    calculate_triangle()
-    st.rerun()
-        
-# ============================================================
-# Display Result
-# ============================================================
-# ============================================================
-# Display Result
+# Result
 # ============================================================
 
 if st.session_state.result:
+
+
     result = st.session_state.result
+
     triangle = result["triangle"]
 
+
     st.divider()
+
     st.subheader("🔺 Result")
-    
-    # 1. Find the maximum width (the length of the first row)
-    if triangle:
-        max_cols = len(triangle[0])
-        
-        for row in triangle:
-            # 2. Always create max_cols number of columns for consistent sizing
-            cols = st.columns(max_cols)
-            
-            # 3. Calculate how many empty columns to skip for right-alignment
-            offset = max_cols - len(row)
-            
-            for i, digit in enumerate(row):
-                # 4. Place the digit in the offset column
-                with cols[offset + i]:
-                    st.markdown(
-                        f"""
-                        <div class='input-box'>
-                            {digit}
-                        </div>
-                        """,
-                        unsafe_allow_html=True
-                    )
-            st.write("")
-    # ---------------------------------------
-    # Render Triangle
-    # ---------------------------------------
+
+
+
+    # -----------------------------
+    # Triangle Display
+    # -----------------------------
+
+    triangle_text = ""
+
+
+    for i,row in enumerate(triangle):
+
+        triangle_text += (
+            "    " * i
+            +
+            "  ".join(map(str,row))
+            +
+            "\n"
+        )
+
 
     card_html = f"""
-    <div class='result-card'>
 
-    <div style="
-        display:flex;
-        justify-content:center;
-        margin-bottom:25px;
-    ">
-
-    <pre style="
-        font-family:'Courier New', monospace;
-        font-size:30px;
-        font-weight:bold;
-        line-height:1.8;
-        text-align:left;
-        font-color:#0E76FD;
-    ">
-    </pre>
-
-    </div>
-   
-    <div style="
-        display:flex;
-        gap:15px;
-        margin-bottom:20px;
-    ">
-
-    <div class="sum-card" style="flex:1;">
-    <div style="font-size:14px; font-weight:normal; ">
-    ⬅ Left
-    </div>
-    {result['left']}
-    </div>
+<div class="result-card">
 
 
-    <div class="sum-card" style="flex:1;">
-    <div style="font-size:14px; font-weight:normal;">
-    ⬆ Top
-    </div>
-    {result['top']}
-    </div>
+<pre style="
+font-family:'Courier New', monospace;
+font-size:30px;
+font-weight:bold;
+line-height:1.8;
+color:#0E76FD;
+">
+
+{triangle_text}
+
+</pre>
 
 
-    <div class="sum-card" style="flex:1;">
-    <div style="font-size:14px; font-weight:normal;">
-    ➡ Right
-    </div>
-    {result['right']}
-    </div>
 
-    </div>
+<div style="
+display:flex;
+gap:15px;
+margin-bottom:20px;
+">
 
 
-    <div style="
-        text-align:center;
-        font-size:20px;
-        font-weight:bold;
-        color:#0E76FD;
-    ">
-    ✅ Final Digit : {result['final']}
-    </div>
+<div class="sum-card" style="flex:1;">
+<div style="font-size:14px;">
+⬅ Left
+</div>
+{result['left']}
+</div>
 
 
-    </div>
 
-    """
-    
-    st.markdown(card_html, unsafe_allow_html=True)
+<div class="sum-card" style="flex:1;">
+<div style="font-size:14px;">
+⬆ Top
+</div>
+{result['top']}
+</div>
 
-    # ---------------------------------------
-    # Expandable Details
-    # ---------------------------------------
-    with st.expander("View Triangle Data"):
-        for index, row in enumerate(triangle, start=1):
-            st.write(f"Row {index}: {row}")
+
+
+<div class="sum-card" style="flex:1;">
+<div style="font-size:14px;">
+➡ Right
+</div>
+{result['right']}
+</div>
+
+
+</div>
+
+
+
+<div style="
+text-align:center;
+font-size:20px;
+font-weight:bold;
+color:#0E76FD;
+">
+
+✅ Final Digit : {result['final']}
+
+</div>
+
+
+</div>
+
+"""
+
+
+    st.markdown(
+        card_html,
+        unsafe_allow_html=True
+    )
+
+
+
+    # -----------------------------
+    # Details
+    # -----------------------------
+
+    with st.expander(
+        "View Triangle Data"
+    ):
+
+        for i,row in enumerate(
+            triangle,
+            start=1
+        ):
+
+            st.write(
+                f"Row {i}: {row}"
+            )
