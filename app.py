@@ -283,15 +283,19 @@ if st.session_state.result:
     st.divider()
     st.subheader("🔺 Result")
 
-    triangle_text = ""
 
-    for i, row in enumerate(triangle):
-        triangle_text += (
-            "    " * i
-            + "  ".join(map(str, row))
-            + "\n"
-        )
-
+    if triangle: 
+        max_cols = len(triangle[0]) 
+        for row in triangle: 
+            # 2. Always create max_cols number of columns for consistent sizing 
+            cols = st.columns(max_cols) 
+            # 3. Calculate how many empty columns to skip for right-alignment 
+            offset = max_cols - len(row) 
+            for i, digit in enumerate(row): 
+                # 4. Place the digit in the offset column 
+                with cols[offset + i]: 
+                    st.markdown( f""" <div class='input-box'> {digit} </div> """, unsafe_allow_html=True ) 
+                    st.write("")
     html = f"""
 
 <div class="result-card">
@@ -305,7 +309,7 @@ line-height:1.8;
 color:#0E76FD;
 ">
 
-{triangle_text}
+
 
 </pre>
 
