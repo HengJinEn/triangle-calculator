@@ -382,9 +382,3 @@ color:#0E76FD;
         html,
         unsafe_allow_html=True
     )
-
-    with st.expander("View Triangle Data"):
-        for i, row in enumerate(triangle, start=1):
-            st.write(
-                f"Row {i}: {row}"
-            )
